@@ -1,0 +1,683 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171923">
+<title>اتبسط معانا</title>
+<link rel="icon" href="logo.png">
+
+<!-- مكتبة قواعد الشطرنج -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+<style>
+:root {
+  --bg:#171923;
+  --surface:#222633;
+  --surface2:#2b3040;
+  --yellow:#f5c542;
+  --teal:#35b8a5;
+  --purple:#7765d8;
+  --coral:#ff8066;
+  --white:#f3f4f6;
+  --muted:#b7bdca;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Tahoma,Arial,sans-serif;
+  background:var(--bg);color:var(--white);line-height:1.8
+}
+header{
+  text-align:center;padding:25px 12px;
+  background:linear-gradient(135deg,#292e40,#171923);
+  border-bottom:3px solid var(--yellow)
+}
+.logo{width:85px;height:85px;object-fit:contain}
+header h1{color:var(--yellow);font-size:32px}
+header p{color:var(--muted)}
+nav{
+  background:var(--surface);padding:12px;
+  display:flex;justify-content:center;flex-wrap:wrap;gap:8px;
+  position:sticky;top:0;z-index:10
+}
+nav a{
+  color:white;text-decoration:none;padding:7px 13px;
+  border-radius:20px;font-size:14px
+}
+nav a:hover{background:var(--yellow);color:#171923}
+.container{width:94%;max-width:1100px;margin:auto}
+.welcome{text-align:center;padding:35px 10px}
+.welcome h2{color:var(--yellow);font-size:27px}
+.welcome p{color:var(--muted)}
+.section-title{text-align:center;color:var(--yellow);margin:30px 0 18px}
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:16px;margin-bottom:30px
+}
+.card{
+  background:var(--surface);border:1px solid #363c4d;
+  border-radius:17px;padding:20px;text-align:center
+}
+.card h3{color:var(--teal);margin-bottom:8px;font-size:21px}
+.card p{color:var(--muted);margin-bottom:12px}
+button{
+  border:0;border-radius:10px;padding:10px 16px;margin:4px;
+  font-size:15px;font-weight:bold;cursor:pointer;
+  font-family:inherit;transition:.2s
+}
+button:hover{filter:brightness(1.12);transform:scale(1.03)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.yellow{background:var(--yellow);color:#171923}
+.teal{background:var(--teal);color:#10201e}
+.purple{background:var(--purple);color:white}
+.coral{background:var(--coral);color:#241515}
+.result,.game-info{
+  background:var(--surface2);border-radius:10px;
+  padding:12px;margin-top:12px;min-height:45px;color:var(--yellow)
+}
+input{
+  width:100%;max-width:230px;padding:12px;margin:8px;
+  background:var(--bg);border:2px solid #444b5e;
+  border-radius:9px;color:white;text-align:center;font-size:17px
+}
+.game-section{
+  background:var(--surface);border:1px solid #363c4d;
+  padding:18px;border-radius:18px;margin:20px 0
+}
+.game-section h3{text-align:center;color:var(--yellow);font-size:24px}
+.game-section>p{text-align:center;color:var(--muted)}
+.hidden{display:none!important}
+.back-btn{display:block;margin:15px auto}
+.game-menu-card{cursor:pointer}
+.game-menu-card:hover{border-color:var(--yellow)}
+.big-emoji{font-size:45px;margin:8px}
+footer{
+  text-align:center;background:var(--surface);
+  padding:24px;margin-top:35px;border-top:2px solid var(--yellow);
+  color:var(--muted)
+}
+footer strong{color:var(--yellow)}
+
+/* الشطرنج */
+.chess-board{
+  display:grid;grid-template-columns:repeat(8,1fr);
+  width:min(100%,480px);margin:15px auto;
+  border:5px solid #69513c;border-radius:5px;overflow:hidden;
+  direction:ltr
+}
+.chess-square{
+  aspect-ratio:1/1;padding:0;margin:0;border-radius:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Segoe UI Symbol",serif;font-size:clamp(23px,6vw,48px);
+  line-height:1
+}
+.light-square{background:#f0d9b5;color:#171717}
+.dark-square{background:#b58863;color:#171717}
+.chess-square.selected{background:#f5c542!important}
+.chess-square.target{box-shadow:inset 0 0 0 5px #35b8a5}
+.chess-status{text-align:center;color:var(--yellow);font-weight:bold}
+
+/* اللودو */
+.ludo-board{
+  display:grid;grid-template-columns:repeat(8,1fr);
+  gap:4px;max-width:470px;margin:15px auto;
+  background:#151923;padding:8px;border-radius:12px
+}
+.ludo-cell{
+  min-height:38px;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;background:#363b4b;font-size:18px;
+  text-align:center;overflow:hidden
+}
+.ludo-cell.red{background:#923c48}
+.ludo-cell.green{background:#267a63}
+.ludo-cell.yellow-cell{background:#9a7a24}
+.ludo-cell.blue{background:#3e579e}
+.ludo-cell.safe{border:2px solid white}
+.ludo-players{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:8px;max-width:470px;margin:auto
+}
+.player-box{background:var(--surface2);padding:10px;border-radius:10px;text-align:center}
+.player-box strong{display:block}
+.red-text{color:#ff6868}.green-text{color:#55d9a9}
+.yellow-text{color:#f5c542}.blue-text{color:#75a9ff}
+
+/* شد الحبل */
+.rope-area{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin:30px 0
+}
+.team{
+  flex:1;padding:15px 5px;border-radius:12px;text-align:center
+}
+.team.red-team{background:#7d303d}
+.team.blue-team{background:#304d8c}
+.rope{
+  font-size:30px;white-space:nowrap;letter-spacing:-5px;
+  transition:.15s
+}
+.score-bar{
+  height:18px;background:#363b4b;border-radius:20px;
+  overflow:hidden;margin:20px 0
+}
+.score-fill{
+  height:100%;width:50%;background:linear-gradient(90deg,#ff6868,#75a9ff);
+  transition:width .2s
+}
+.rope-buttons{display:flex;justify-content:space-around;gap:10px}
+.rope-buttons button{flex:1;min-height:65px;font-size:18px}
+
+@media(max-width:500px){
+  header h1{font-size:26px}
+  .ludo-cell{min-height:29px;font-size:14px}
+  .rope{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logo.png" class="logo" alt="اللوجو"
+       onerror="this.style.display='none'">
+  <h1>🎉 اتبسط معانا 🎉</h1>
+  <p>مكانك للعب والضحك والتسلية!</p>
+</header>
+
+<nav>
+  <a href="#home">الرئيسية</a>
+  <a href="#games">الألعاب</a>
+  <a href="#jokes">النكت</a>
+  <a href="#riddles">الألغاز</a>
+</nav>
+
+<section class="welcome" id="home">
+  <h2>أهلاً بيك في اتبسط معانا ❤️</h2>
+  <p>سيب الملل بره وتعالى نلعب ونضحك!</p>
+</section>
+
+<main class="container">
+
+<h2 class="section-title" id="games">🎮 اختار لعبتك</h2>
+
+<div class="cards" id="gameMenu">
+
+  <div class="card game-menu-card" onclick="openGame('chessGame')">
+    <div class="big-emoji">♟️</div>
+    <h3>الشطرنج</h3>
+    <p>لعبة ذكاء وتحدي بين لاعبين.</p>
+    <button class="yellow">العب دلوقتي</button>
+  </div>
+
+  <div class="card game-menu-card" onclick="openGame('ludoGame')">
+    <div class="big-emoji">🎲</div>
+    <h3>اللودو</h3>
+    <p>أربعة لاعبين وأربع ألوان. مين هيكسب؟</p>
+    <button class="teal">العب دلوقتي</button>
+  </div>
+
+  <div class="card game-menu-card" onclick="openGame('ropeGame')">
+    <div class="big-emoji">💪</div>
+    <h3>شد الحبل</h3>
+    <p>اختبر سرعتك وشوف مين أقوى!</p>
+    <button class="coral">العب دلوقتي</button>
+  </div>
+
+</div>
+
+<!-- لعبة الشطرنج -->
+<section id="chessGame" class="game-section hidden">
+  <h3>♟️ الشطرنج</h3>
+  <p>اختار القطعة ثم اضغط على المربع اللي عايز تنقلها ليه.</p>
+  <div class="chess-status" id="chessStatus">الأبيض يبدأ اللعب</div>
+  <div class="chess-board" id="chessBoard"></div>
+  <div class="result" id="chessMessage">دور الأبيض</div>
+  <div style="text-align:center">
+    <button class="yellow" onclick="resetChess()">لعبة جديدة</button>
+  </div>
+</section>
+
+<!-- لعبة اللودو -->
+<section id="ludoGame" class="game-section hidden">
+  <h3>🎲 اللودو</h3>
+  <p>اللعبة لأربعة لاعبين. لازم تجيب 6 عشان تطلع قطعة من البيت.</p>
+  <div class="game-info" id="ludoStatus">دور اللاعب الأحمر. اضغط ارمي النرد!</div>
+  <div class="ludo-board" id="ludoBoard"></div>
+  <div class="ludo-players" id="ludoPlayers"></div>
+  <div style="text-align:center;margin-top:15px">
+    <button class="yellow" id="rollButton" onclick="rollLudo()">🎲 ارمي النرد</button>
+    <button class="teal" onclick="resetLudo()">لعبة جديدة</button>
+  </div>
+  <div class="result" id="ludoMessage">أول لاعب يوصل بكل قطعه للنهاية هو الفائز!</div>
+</section>
+
+<!-- لعبة شد الحبل -->
+<section id="ropeGame" class="game-section hidden">
+  <h3>💪 شد الحبل</h3>
+  <p>لاعبين ضد بعض! اضغط على زر فريقك بسرعة عشان تسحب الحبل ناحيتك.</p>
+  <div class="rope-area">
+    <div class="team red-team">
+      <div class="big-emoji">🔴</div>
+      <strong>الفريق الأحمر</strong>
+    </div>
+    <div class="rope" id="rope">🪢</div>
+    <div class="team blue-team">
+      <div class="big-emoji">🔵</div>
+      <strong>الفريق الأزرق</strong>
+    </div>
+  </div>
+  <div class="score-bar">
+    <div class="score-fill" id="ropeFill"></div>
+  </div>
+  <div class="rope-buttons">
+    <button style="background:#bd4554;color:white" onclick="pullRope(-1)">🔴 اسحب!</button>
+    <button style="background:#4166b4;color:white" onclick="pullRope(1)">🔵 اسحب!</button>
+  </div>
+  <div class="result" id="ropeStatus">ابدأوا الشد! أول فريق يوصل للنهاية يكسب.</div>
+  <div style="text-align:center">
+    <button class="yellow" onclick="resetRope()">إعادة اللعب</button>
+  </div>
+</section>
+
+<button class="purple back-btn hidden" id="backButton" onclick="backToMenu()">
+  ↩ الرجوع للألعاب
+</button>
+
+<!-- لعبة تخمين الرقم -->
+<h2 class="section-title">🔢 ألعاب سريعة</h2>
+<div class="cards">
+
+  <div class="card">
+    <h3>خمن الرقم</h3>
+    <p>أنا اخترت رقم من 1 إلى 10. تقدر تعرفه؟</p>
+    <input type="number" id="guessInput" min="1" max="10"
+           placeholder="اكتب رقم">
+    <br>
+    <button class="yellow" onclick="checkGuess()">جرب حظك</button>
+    <button class="teal" onclick="resetGuess()">لعبة جديدة</button>
+    <div class="result" id="guessResult">مستني تخمينك 😎</div>
+  </div>
+
+  <div class="card" id="jokes">
+    <h3>😂 اضحك معانا</h3>
+    <p>اضغط وشوف نكتة جديدة!</p>
+    <div class="result" id="jokeText">جاهز للضحك؟ 😁</div>
+    <button class="coral" onclick="newJoke()">نكتة جديدة</button>
+  </div>
+
+  <div class="card" id="riddles">
+    <h3>🧠 اختبر ذكاءك</h3>
+    <p>فكر كويس وحاول تحل اللغز!</p>
+    <div class="result" id="riddleText">مستعد للتحدي؟</div>
+    <button class="purple" onclick="newRiddle()">لغز جديد</button>
+    <button class="teal" onclick="showAnswer()">اعرف الحل</button>
+    <div class="result" id="answerText">الحل مستخبي هنا 👀</div>
+  </div>
+
+</div>
+</main>
+
+<footer>
+  <p>صنع بكل حب ❤️ بواسطة <strong>اتبسط معانا</strong></p>
+  <p>© 2026 جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+/* التنقل بين الألعاب */
+function openGame(id){
+  document.getElementById("gameMenu").classList.add("hidden");
+  ["chessGame","ludoGame","ropeGame"].forEach(x=>
+    document.getElementById(x).classList.add("hidden")
+  );
+  document.getElementById(id).classList.remove("hidden");
+  document.getElementById("backButton").classList.remove("hidden");
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+function backToMenu(){
+  ["chessGame","ludoGame","ropeGame"].forEach(x=>
+    document.getElementById(x).classList.add("hidden")
+  );
+  document.getElementById("gameMenu").classList.remove("hidden");
+  document.getElementById("backButton").classList.add("hidden");
+  document.getElementById("games").scrollIntoView({behavior:"smooth"});
+}
+
+/* الشطرنج */
+let chess = null;
+let selectedSquare = null;
+let chessMoves = [];
+
+const pieceSymbols = {
+  wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
+  bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"
+};
+
+function resetChess(){
+  if(typeof Chess === "undefined"){
+    document.getElementById("chessMessage").textContent =
+      "مكتبة الشطرنج لم تتحمل. تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.";
+    return;
+  }
+  chess = new Chess();
+  selectedSquare = null;
+  chessMoves = [];
+  renderChess();
+}
+
+function renderChess(){
+  const boardEl = document.getElementById("chessBoard");
+  boardEl.innerHTML = "";
+  const board = chess.board();
+  const files = "abcdefgh";
+
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const square = files[c] + (8-r);
+      const piece = board[r][c];
+      const btn = document.createElement("button");
+      btn.className = "chess-square " + ((r+c)%2===0?"light-square":"dark-square");
+      btn.textContent = piece ? pieceSymbols[piece.color+piece.type] : "";
+      btn.setAttribute("aria-label",square);
+
+      if(selectedSquare===square) btn.classList.add("selected");
+      if(chessMoves.some(m=>m.to===square)) btn.classList.add("target");
+
+      btn.onclick=()=>clickChessSquare(square);
+      boardEl.appendChild(btn);
+    }
+  }
+
+  let status = chess.turn()==="w"?"دور الأبيض":"دور الأسود";
+  if(chess.in_checkmate()){
+    status = "كش مات! " + (chess.turn()==="w"?"الأسود":"الأبيض") + " فاز 🎉";
+  }else if(chess.in_draw()){
+    status = "تعادل!";
+  }else if(chess.in_check()){
+    status += " — كش!";
+  }
+  document.getElementById("chessStatus").textContent=status;
+}
+
+function clickChessSquare(square){
+  if(!chess || chess.game_over()) return;
+
+  if(selectedSquare){
+    const move = chessMoves.find(m=>m.to===square);
+    if(move){
+      const result=chess.move({
+        from:selectedSquare,
+        to:square,
+        promotion:"q"
+      });
+      selectedSquare=null;
+      chessMoves=[];
+      if(result){
+        renderChess();
+        document.getElementById("chessMessage").textContent =
+          result.san + " — تم تنفيذ النقلة";
+      }
+      return;
+    }
+  }
+
+  const piece=chess.get(square);
+  if(piece && piece.color===chess.turn()){
+    selectedSquare=square;
+    chessMoves=chess.moves({square:square,verbose:true});
+    document.getElementById("chessMessage").textContent =
+      "اختار مكان نقل القطعة";
+  }else{
+    selectedSquare=null;
+    chessMoves=[];
+  }
+  renderChess();
+}
+
+/* اللودو */
+const ludoColors=[
+  {name:"الأحمر",css:"red",start:0,cls:"red-text"},
+  {name:"الأخضر",css:"green",start:13,cls:"green-text"},
+  {name:"الأصفر",css:"yellow-cell",start:26,cls:"yellow-text"},
+  {name:"الأزرق",css:"blue",start:39,cls:"blue-text"}
+];
+let ludoTokens, ludoTurn, ludoDice, ludoWinner;
+
+const safeSquares=[0,8,13,21,26,34,39,47];
+
+function resetLudo(){
+  ludoTokens=Array.from({length:4},()=>[-1,-1,-1,-1]);
+  ludoTurn=0;
+  ludoDice=null;
+  ludoWinner=null;
+  renderLudo();
+  document.getElementById("ludoMessage").textContent=
+    "كل لاعب عنده 4 قطع. هات 6 عشان تطلع قطعة من البيت.";
+  document.getElementById("rollButton").disabled=false;
+}
+
+function rollLudo(){
+  if(ludoWinner!==null || ludoDice!==null) return;
+  ludoDice=Math.floor(Math.random()*6)+1;
+  document.getElementById("ludoMessage").textContent=
+    "طلعلك " + ludoDice + "! اختار قطعة تحركها.";
+
+  const movable=ludoTokens[ludoTurn].some(p=>
+    p===-1?ludoDice===6:(p+ludoDice<=57)
+  );
+
+  if(!movable){
+    document.getElementById("ludoMessage").textContent=
+      "مفيش حركة متاحة. الدور ينتقل للاعب التالي.";
+    setTimeout(()=>{
+      if(ludoDice!==null && ludoWinner===null){
+        ludoDice=null;
+        ludoTurn=(ludoTurn+1)%4;
+        renderLudo();
+      }
+    },900);
+  }
+  renderLudo();
+}
+
+function moveLudoToken(player,index){
+  if(ludoWinner!==null || player!==ludoTurn || ludoDice===null) return;
+
+  let pos=ludoTokens[player][index];
+  if(pos===-1){
+    if(ludoDice!==6) return;
+    pos=0;
+  }else{
+    if(pos+ludoDice>57) return;
+    pos+=ludoDice;
+  }
+
+  ludoTokens[player][index]=pos;
+
+  if(pos<51){
+    const global=(ludoColors[player].start+pos)%52;
+    for(let p=0;p<4;p++){
+      if(p===player) continue;
+      ludoTokens[p].forEach((other,i)=>{
+        if(other>=0 && other<51 &&
+           (ludoColors[p].start+other)%52===global &&
+           !safeSquares.includes(global)){
+          ludoTokens[p][i]=-1;
+          document.getElementById("ludoMessage").textContent=
+            "أكلت قطعة اللاعب " + ludoColors[p].name + "!";
+        }
+      });
+    }
+  }
+
+  if(ludoTokens[player].every(p=>p===57)){
+    ludoWinner=player;
+    document.getElementById("ludoMessage").textContent=
+      "🎉 اللاعب " + ludoColors[player].name + " كسب اللودو!";
+  }else{
+    const extra=ludoDice===6;
+    document.getElementById("ludoMessage").textContent=
+      extra?"جبت 6! ليك رمية إضافية.":"تم تحريك القطعة.";
+    if(!extra) ludoTurn=(ludoTurn+1)%4;
+  }
+
+  ludoDice=null;
+  renderLudo();
+}
+
+function renderLudo(){
+  const board=document.getElementById("ludoBoard");
+  board.innerHTML="";
+
+  for(let i=0;i<52;i++){
+    const cell=document.createElement("div");
+    cell.className="ludo-cell";
+    const owner=ludoColors.findIndex(c=>c.start===i);
+    if(owner>=0) cell.classList.add(ludoColors[owner].css);
+    if(safeSquares.includes(i)) cell.classList.add("safe");
+
+    let tokens=[];
+    ludoTokens.forEach((arr,p)=>{
+      arr.forEach(pos=>{
+        if(pos>=0 && pos<51 && (ludoColors[p].start+pos)%52===i){
+          tokens.push(["🔴","🟢","🟡","🔵"][p]);
+        }
+      });
+    });
+    cell.textContent=tokens.join("") || (owner>=0?"★":"");
+    board.appendChild(cell);
+  }
+
+  const players=document.getElementById("ludoPlayers");
+  players.innerHTML="";
+  ludoColors.forEach((color,p)=>{
+    const box=document.createElement("div");
+    box.className="player-box";
+    const pieces=ludoTokens[p].map((pos,i)=>{
+      const label=pos===-1?"🏠":pos===57?"🏆":pos;
+      return `<button class="teal" ${p!==ludoTurn||ludoDice===null||ludoWinner!==null?"disabled":""}
+        onclick="moveLudoToken(${p},${i})">قطعة ${i+1}: ${label}</button>`;
+    }).join("");
+    box.innerHTML=`<strong class="${color.cls}">${color.name}
+      ${p===ludoTurn?" ← دوره":""}</strong>${pieces}`;
+    players.appendChild(box);
+  });
+
+  document.getElementById("ludoStatus").textContent=
+    ludoWinner!==null
+      ?"الفائز: "+ludoColors[ludoWinner].name
+      :"دور اللاعب "+ludoColors[ludoTurn].name+
+       (ludoDice===null?" — ارمي النرد":" — اختار قطعة");
+  document.getElementById("rollButton").disabled=
+    ludoDice!==null||ludoWinner!==null;
+}
+
+/* شد الحبل */
+let ropePosition=0;
+let ropeFinished=false;
+
+function pullRope(team){
+  if(ropeFinished)return;
+  ropePosition+=team*2;
+  ropePosition=Math.max(-20,Math.min(20,ropePosition));
+
+  const fill=document.getElementById("ropeFill");
+  fill.style.width=(50+ropePosition*2.5)+"%";
+
+  document.getElementById("rope").style.transform=
+    "translateX("+(-ropePosition*3)+"px)";
+
+  if(ropePosition<=-20){
+    ropeFinished=true;
+    document.getElementById("ropeStatus").textContent=
+      "🏆 الفريق الأحمر كسب! مبروك!";
+  }else if(ropePosition>=20){
+    ropeFinished=true;
+    document.getElementById("ropeStatus").textContent=
+      "🏆 الفريق الأزرق كسب! مبروك!";
+  }else{
+    document.getElementById("ropeStatus").textContent=
+      "شدوا الحبل! "+(ropePosition<0?"الأحمر متقدم":"الأزرق متقدم");
+  }
+}
+
+function resetRope(){
+  ropePosition=0;
+  ropeFinished=false;
+  document.getElementById("ropeFill").style.width="50%";
+  document.getElementById("rope").style.transform="translateX(0)";
+  document.getElementById("ropeStatus").textContent=
+    "ابدأوا الشد! أول فريق يوصل للنهاية يكسب.";
+}
+
+/* تخمين الرقم */
+let secretNumber=Math.floor(Math.random()*10)+1;
+
+function checkGuess(){
+  const value=document.getElementById("guessInput").value;
+  const guess=Number(value);
+  const result=document.getElementById("guessResult");
+
+  if(value===""||guess<1||guess>10){
+    result.textContent="اكتب رقم من 1 إلى 10!";
+  }else if(guess===secretNumber){
+    result.textContent="🎉 برافو عليك! إجابة صحيحة!";
+  }else if(guess<secretNumber){
+    result.textContent="📈 الرقم أكبر من كده!";
+  }else{
+    result.textContent="📉 الرقم أصغر من كده!";
+  }
+}
+
+function resetGuess(){
+  secretNumber=Math.floor(Math.random()*10)+1;
+  document.getElementById("guessInput").value="";
+  document.getElementById("guessResult").textContent="لعبة جديدة! خمن الرقم 😎";
+}
+
+/* النكت */
+const jokes=[
+"مرة واحد راح للدكتور قاله عندي صداع، قاله نام بدري.. قاله طب أصحى إمتى؟ 😂",
+"مرة مدرس رياضيات خلف ولد سماه سالب واحد عشان يكمل العيلة 😅",
+"مرة واحد بخيل وقع منه جنيه، نزل يجري وراه عشان ما يزعلش 😂",
+"مرة كمبيوتر عطس.. قالوله يرحمك الله، قالهم عندي فيروس 🤣",
+"مرة واحد نام متأخر، صحي لقى نفسه بكرة 😄",
+"مرة واحد اشترى سرير جديد، نام عليه من الفرحة 😂",
+"مرة واحد سأل صاحبه: إيه أسرع حاجة في الدنيا؟ قاله المرتب، بيخلص قبل ما يوصل 🤣"
+];
+
+function newJoke(){
+  document.getElementById("jokeText").textContent=
+    jokes[Math.floor(Math.random()*jokes.length)];
+}
+
+/* الألغاز */
+const riddles=[
+{q:"إيه الحاجة اللي كل ما تاخد منها تكبر؟",a:"الحفرة."},
+{q:"إيه اللي له أسنان ومابيعضش؟",a:"المشط."},
+{q:"إيه الحاجة اللي بتكتب ومابتقراش؟",a:"القلم."},
+{q:"إيه اللي يمشي من غير رجلين ويبكي من غير عينين؟",a:"السحاب."},
+{q:"إيه البيت اللي مفيهوش أبواب ولا شبابيك؟",a:"بيت الشعر."},
+{q:"إيه الحاجة اللي ليها رقبة ومفيهاش رأس؟",a:"الزجاجة."},
+{q:"إيه اللي كل ما يزيد ينقص؟",a:"العمر."}
+];
+let currentRiddle=null;
+
+function newRiddle(){
+  currentRiddle=riddles[Math.floor(Math.random()*riddles.length)];
+  document.getElementById("riddleText").textContent=currentRiddle.q;
+  document.getElementById("answerText").textContent="فكر شوية قبل الحل 😉";
+}
+function showAnswer(){
+  document.getElementById("answerText").textContent=
+    currentRiddle?"الإجابة: "+currentRiddle.a:"اختار لغز الأول!";
+}
+
+/* تشغيل الألعاب */
+resetChess();
+resetLudo();
+resetRope();
+</script>
+
+</body>
+</html>
